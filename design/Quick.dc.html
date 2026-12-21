@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>핵심 브리핑</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5EFE3}
+a{color:#22201C}a:hover{color:#2F5D50}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1480px; box-sizing: border-box; background: #F5EFE3; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #22201C; display: flex; flex-direction: column">
+
+<header style="padding: 26px 22px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: #6A6358">
+<span>12월 22일 화요일</span>
+<span>{{slot.tag}}</span>
+</div>
+<div style="border-top: 3px solid #22201C; border-bottom: 1px solid #22201C; padding: 10px 0 8px; display: flex; justify-content: space-between; align-items: baseline">
+<h1 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 30px; font-weight: 900; letter-spacing: -0.02em">핵심 브리핑</h1>
+<span style="font-size: 12px; color: #6A6358">1분이면 끝나요</span>
+</div>
+<div role="group" aria-label="브리핑 시간" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #E9E1D1; border-radius: 999px; padding: 4px">
+<sc-for list="{{slots}}" as="t" hint-placeholder-count="2">
+<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 40px; border: 0; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: {{t.weight}}; background: {{t.bg}}; color: #22201C; cursor: pointer">{{t.label}}</button>
+</sc-for>
+</div>
+</header>
+
+<main style="padding: 22px 22px 28px; display: flex; flex-direction: column; gap: 28px">
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 700; color: {{accent}}">지금 한 줄</span>
+<p style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 22px; line-height: 1.5; font-weight: 700; letter-spacing: -0.01em">[{{slot.lead}}을 <span style="background: linear-gradient(transparent 62%, #F2C94C 62%)">한 문장으로</span> 정리]</p>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #FFFDF8; border-radius: 16px; padding: 16px 6px">
+<div style="display: flex; flex-direction: column; gap: 2px; align-items: center; border-right: 1px solid #E6DDCC"><span style="font-size: 12px; color: #6A6358">코스피</span><span style="font-size: 16px; font-weight: 700">0,000</span><span style="font-size: 12px; font-weight: 700; color: #6A6358">±0.00%</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; align-items: center; border-right: 1px solid #E6DDCC"><span style="font-size: 12px; color: #6A6358">코스닥</span><span style="font-size: 16px; font-weight: 700">000</span><span style="font-size: 12px; font-weight: 700; color: #6A6358">±0.00%</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; align-items: center"><span style="font-size: 12px; color: #6A6358">원달러</span><span style="font-size: 16px; font-weight: 700">0,000.0</span><span style="font-size: 12px; font-weight: 700; color: #6A6358">±0.0원</span></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid #D9CFBD">내 섹터, 지금</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #DCE8E2; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; color: #1F4A3E">시장보다 강해요</span>
+<div style="display: flex; justify-content: space-between; gap: 6px"><span style="font-size: 14px; font-weight: 700">[섹터]</span><span style="font-size: 13px; color: #1F4A3E">+0.0%p</span></div>
+<div style="display: flex; justify-content: space-between; gap: 6px"><span style="font-size: 14px; font-weight: 700">[섹터]</span><span style="font-size: 13px; color: #1F4A3E">+0.0%p</span></div>
+</div>
+<div style="background: #F4DCCF; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; color: #7A3418">시장보다 약해요</span>
+<div style="display: flex; justify-content: space-between; gap: 6px"><span style="font-size: 14px; font-weight: 700">[섹터]</span><span style="font-size: 13px; color: #7A3418">−0.0%p</span></div>
+<div style="display: flex; justify-content: space-between; gap: 6px"><span style="font-size: 14px; font-weight: 700">[섹터]</span><span style="font-size: 13px; color: #7A3418">−0.0%p</span></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4A453D">[왜 이 섹터가 강하고 약한지 한 줄]</p>
+</section>
+
+<section style="background: #FFFDF8; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #6A6358">아침 노트에서 본 것, 지금은?</span>
+<span style="font-size: 15px; font-weight: 700; line-height: 1.5">[아침 체크 포인트]</span>
+<span style="font-size: 13px; line-height: 1.6; color: #4A453D">지금까지: [장중 흐름이 예상대로인지 한 줄]</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid #D9CFBD">관심 종목 중 크게 움직인 것</h2>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">[종목 이름]</span><span style="font-size: 12px; color: #6A6358">[섹터] · 코스피 대비 ±0.0%p</span></div>
+<span style="font-size: 15px; font-weight: 700">±0.00%</span>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 8px; border-left: 3px solid {{accent}}; padding-left: 14px">
+<span style="font-size: 12px; font-weight: 700; color: {{accent}}">{{slot.next}}</span>
+<span style="font-size: 14px; line-height: 1.6">[오늘 남은 일정이나 지켜볼 흐름 한 줄]</span>
+</section>
+
+<a href="Main.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid #22201C; font-size: 13px; font-weight: 700; text-decoration: none; color: #22201C">아침 노트 다시 보기</a>
+
+<p style="margin: 0; font-size: 11px; line-height: 1.6; color: #6A6358">정보 제공용 노트예요. 매수·매도 권유가 아니에요.</p>
+</main>
+
+<nav aria-label="주요 메뉴" style="margin-top: auto; background: #FFFDF8; border-top: 1px solid #D9CFBD; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<a href="#" aria-current="page" style="min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #22201C; text-decoration: none">노트</a>
+<a href="Dashboard.dc.html" style="min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6A6358; text-decoration: none">대시보드</a>
+<a href="#" style="min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6A6358; text-decoration: none">캘린더</a>
+<a href="#" style="min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6A6358; text-decoration: none">목표</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F5D50","options":["#2F5D50","#2B4C9B","#B4532A"]},"$preview":{"width":390,"height":1480}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { slot: '0910' };
+  }
+  renderVals() {
+    const info = {
+      '0910': { label: '09:10 개장 직후', tag: '09:10 · 핵심', lead: '개장 직후 흐름', next: '장중에 볼 것' },
+      '1200': { label: '12:00 오전장 정리', tag: '12:00 · 핵심', lead: '오전장 흐름', next: '오후에 볼 것' }
+    };
+    return {
+      accent: this.props.accent ?? '#2F5D50',
+      slot: info[this.state.slot],
+      slots: ['0910', '1200'].map((key) => {
+        const on = this.state.slot === key;
+        return {
+          label: info[key].label,
+          on: on ? 'true' : 'false',
+          bg: on ? '#FFFDF8' : 'transparent',
+          weight: on ? 700 : 500,
+          pick: () => this.setState({ slot: key })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

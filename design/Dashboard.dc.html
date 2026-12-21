@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시장 대시보드</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5EFE3}
+a{color:#22201C}a:hover{color:#2F5D50}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2080px; box-sizing: border-box; background: #F5EFE3; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #22201C; display: flex; flex-direction: column">
+
+<header style="padding: 26px 22px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: #6A6358">
+<span>12월 22일 화요일</span>
+<span>[15:30] 기준</span>
+</div>
+<div style="border-top: 3px solid #22201C; border-bottom: 1px solid #22201C; padding: 10px 0 8px">
+<h1 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 30px; font-weight: 900; letter-spacing: -0.02em">시장 대시보드</h1>
+</div>
+<div role="group" aria-label="기간" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #E9E1D1; border-radius: 999px; padding: 4px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="4">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="min-height: 36px; border: 0; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: {{p.weight}}; background: {{p.bg}}; color: #22201C; cursor: pointer">{{p.label}}</button>
+</sc-for>
+</div>
+</header>
+
+<main style="padding: 22px 22px 28px; display: flex; flex-direction: column; gap: 30px">
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid #D9CFBD">지수</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{indices}}" as="i" hint-placeholder-count="4">
+<div style="background: #FFFDF8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 13px; font-weight: 700">{{i.name}}</span><span style="font-size: 11px; color: #6A6358">{{i.market}}</span></div>
+<span style="font-family: 'Noto Serif KR', serif; font-size: 20px; font-weight: 700">{{i.value}}</span>
+<span style="font-size: 12px; font-weight: 700; color: #6A6358">±0.00%</span>
+<svg viewBox="0 0 120 28" width="100%" height="28" aria-hidden="true"><path d="M0 20 L120 20" stroke="#D9CFBD" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/></svg>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; color: #6A6358">작은 선에는 선택한 기간의 흐름이 들어가요.</p>
+</section>
+
+<section style="background: #FFFDF8; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700">시장 날씨</h2>
+<span style="font-size: 12px; color: #4A453D">지금은 <b>[구름 조금]</b></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 13px">빅스 (공포지수)</span><span style="font-size: 16px; font-weight: 700">00.00</span></div>
+<div style="display: grid; grid-template-columns: 4fr 2fr 4fr; gap: 4px">
+<div style="height: 6px; border-radius: 3px; background: #22201C"></div>
+<div style="height: 6px; border-radius: 3px; background: #D9CFBD"></div>
+<div style="height: 6px; border-radius: 3px; background: #D9CFBD"></div>
+</div>
+<div style="display: grid; grid-template-columns: 4fr 2fr 4fr; gap: 4px; font-size: 11px; color: #6A6358"><span>맑음 · 20 미만</span><span>흐림</span><span style="text-align: right">폭풍 · 30 이상</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 12px; border-top: 1px dashed #D9CFBD">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6A6358">달러 인덱스</span><span style="font-size: 16px; font-weight: 700">000.00</span><span style="font-size: 12px; color: #4A453D">강하면 한국 주식엔 부담</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6A6358">원달러 환율</span><span style="font-size: 16px; font-weight: 700">0,000.0원</span><span style="font-size: 12px; color: #4A453D">[기간 대비 변화]</span></div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid #D9CFBD">
+<h2 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700">섹터, 코스피 대비</h2>
+<span style="font-size: 12px; color: #4A453D">지금은 <b>[회복기]</b></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{sectors}}" as="s" hint-placeholder-count="6">
+<a href="#" style="display: grid; grid-template-columns: 112px minmax(0, 1fr) 64px; gap: 10px; align-items: center; min-height: 44px; text-decoration: none; color: #22201C">
+<span style="font-size: 14px; font-weight: 500">{{s.name}}</span>
+<span style="position: relative; height: 10px; display: block">
+<span style="position: absolute; left: 50%; top: -3px; width: 1px; height: 16px; background: #B8AC97"></span>
+<span style="position: absolute; left: 50%; top: 0; width: 22%; height: 10px; border-radius: 0 5px 5px 0; background: #D9CFBD"></span>
+</span>
+<span style="font-size: 13px; font-weight: 700; text-align: right">±0.0%p</span>
+</a>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; color: #6A6358">섹터를 누르면 주기와 대표 종목을 볼 수 있어요.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid #D9CFBD">
+<h2 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700">관심 종목</h2>
+<a href="#" style="font-size: 12px; color: #4A453D">편집</a>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #E6DDCC">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">[종목 이름]</span><span style="font-size: 12px; color: #6A6358">[섹터] · 0,000원</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end"><span style="font-size: 14px; font-weight: 700">±0.00%</span><span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #F4DCCF; color: #7A3418">시장보다 유독 약함</span></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #E6DDCC">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">[종목 이름]</span><span style="font-size: 12px; color: #6A6358">[섹터] · 0,000원</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end"><span style="font-size: 14px; font-weight: 700">±0.00%</span><span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #DCE8E2; color: #1F4A3E">시장과 비슷</span></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">[미국 종목 이름]</span><span style="font-size: 12px; color: #6A6358">[섹터] · $000.00</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end"><span style="font-size: 14px; font-weight: 700">±0.00%</span><span style="font-size: 11px; color: #6A6358">나스닥 대비 ±0.0%p</span></div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid #D9CFBD">물가·금리</h2>
+<sc-for list="{{macro}}" as="m" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 11px 0; border-bottom: 1px solid #E6DDCC">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{m.name}}</span><span style="font-size: 12px; color: #6A6358">다음 발표 [날짜]</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-end"><span style="font-size: 15px; font-weight: 700">{{m.value}}</span><span style="font-size: 11px; color: #6A6358">{{m.note}}</span></div>
+</div>
+</sc-for>
+</section>
+
+<p style="margin: 0; font-size: 11px; line-height: 1.6; color: #6A6358">정보 제공용 화면이에요. 매수·매도 권유가 아니에요.</p>
+</main>
+
+<nav aria-label="주요 메뉴" style="margin-top: auto; background: #FFFDF8; border-top: 1px solid #D9CFBD; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<a href="Main.dc.html" style="min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6A6358; text-decoration: none">노트</a>
+<a href="#" aria-current="page" style="min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #22201C; text-decoration: none">대시보드</a>
+<a href="#" style="min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6A6358; text-decoration: none">캘린더</a>
+<a href="#" style="min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6A6358; text-decoration: none">목표</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2080}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { period: '1일' };
+  }
+  renderVals() {
+    const labels = ['1일', '1주', '1개월', '3개월'];
+    return {
+      periods: labels.map((label) => {
+        const on = this.state.period === label;
+        return {
+          label,
+          on: on ? 'true' : 'false',
+          bg: on ? '#FFFDF8' : 'transparent',
+          weight: on ? 700 : 500,
+          pick: () => this.setState({ period: label })
+        };
+      }),
+      indices: [
+        { name: '코스피', market: '한국', value: '0,000' },
+        { name: '코스닥', market: '한국', value: '000' },
+        { name: '나스닥', market: '미국', value: '00,000' },
+        { name: 'S&P 500', market: '미국', value: '0,000' }
+      ],
+      sectors: [
+        { name: 'AI·빅테크(로봇)' },
+        { name: '반도체' },
+        { name: '화장품' },
+        { name: '금융' },
+        { name: '조선' },
+        { name: '방산' }
+      ],
+      macro: [
+        { name: '미국 CPI', value: '0.0%', note: '전년 대비' },
+        { name: '미국 PPI', value: '0.0%', note: '전년 대비' },
+        { name: '미국 기준금리', value: '0.00%', note: 'FOMC' },
+        { name: '한국 기준금리', value: '0.00%', note: '한국은행' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

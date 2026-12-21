@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * 디자인 시스템 토큰 — design/*.dc.html 에서 그대로 뽑은 값
+ * 색: 종이(배경) · 카드 · 잉크(본문) 계열, 형광펜·메모지·상승/하락 톤
+ * 글꼴: 본문 Noto Sans KR, 제목·숫자 Noto Serif KR
+ */
+@theme {
+  --color-paper: #F5EFE3;
+  --color-card: #FFFDF8;
+  --color-ink: #22201C;
+  --color-ink-2: #4A453D;
+  --color-muted: #6A6358;
+  --color-line: #D9CFBD;
+  --color-line-soft: #E6DDCC;
+  --color-dot: #B8AC97;
+  --color-track: #E9E1D1;
+  --color-marker: #F2C94C;
+  --color-memo: #FCEFB4;
+  --color-memo-ink: #3A3420;
+  --color-memo-label: #6B5A16;
+  --color-up-bg: #DCE8E2;
+  --color-up-ink: #1F4A3E;
+  --color-down-bg: #F4DCCF;
+  --color-down-ink: #7A3418;
+  --color-accent: #2F5D50;
+  --color-night-muted: #BDB4A4;
+  --color-desk: #EAE2D3;
+
+  --font-sans: var(--font-noto-sans), "Noto Sans KR", system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif), "Noto Serif KR", serif;
+
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 16px;
+  --text-h2: 18px;
+  --text-xl: 20px;
+  --text-num: 22px;
+  --text-lead: 23px;
+  --text-rank: 26px;
+  --text-step: 28px;
+  --text-title: 30px;
+
+  --radius-memo: 4px 18px 18px 18px;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  a { color: var(--color-ink); }
+  a:hover { color: var(--color-accent); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+}
+
+@layer utilities {
+  .marker { background: linear-gradient(transparent 62%, var(--color-marker) 62%); }
+  .memo-tilt { transform: rotate(-0.6deg); }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+}
