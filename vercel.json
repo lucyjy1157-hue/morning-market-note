@@ -1,10 +1,28 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "icn1"
+  ],
   "crons": [
-    { "path": "/api/cron/brief?slot=0730", "schedule": "30 22 * * 0-4" },
-    { "path": "/api/cron/brief?slot=0910", "schedule": "10 0 * * 1-5" },
-    { "path": "/api/cron/brief?slot=1200", "schedule": "0 3 * * 1-5" },
-    { "path": "/api/cron/brief?slot=1700", "schedule": "0 8 * * 1-5" },
-    { "path": "/api/cron/sector-review", "schedule": "0 9 20 3,5,8,11 *" }
+    {
+      "path": "/api/cron/brief?slot=0730",
+      "schedule": "30 22 * * 0-4"
+    },
+    {
+      "path": "/api/cron/brief?slot=0910",
+      "schedule": "10 0 * * 1-5"
+    },
+    {
+      "path": "/api/cron/brief?slot=1200",
+      "schedule": "0 3 * * 1-5"
+    },
+    {
+      "path": "/api/cron/brief?slot=1700",
+      "schedule": "0 8 * * 1-5"
+    },
+    {
+      "path": "/api/cron/sector-review",
+      "schedule": "0 9 20 3,5,8,11 *"
+    }
   ]
 }
