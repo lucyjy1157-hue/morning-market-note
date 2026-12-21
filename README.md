@@ -46,7 +46,8 @@ fred.stlouisfed.org 회원가입 → My Account → API Keys → "Request API Ke
 1. supabase.com 에서 프로젝트 생성.
 2. SQL Editor에 `supabase/migrations/20261221000000_init.sql`을 붙여 실행(또는 `supabase db push`).
 3. Project Settings → API에서 URL과 `service_role` 키를 복사. **service_role 키는 서버 전용이라 절대 공개하면 안 돼요.**
-4. 둘 다 없으면 로컬 파일 저장소를 써요. Vercel에 배포할 때는 파일이 유지되지 않으니 Supabase를 꼭 연결해 주세요.
+4. 표 이름은 모두 `mn_`으로 시작해요. 다른 앱과 같은 프로젝트를 나눠 써도 섞이지 않아요(`SUPABASE_TABLE_PREFIX`로 바꿀 수 있음). 지금은 memoter 프로젝트를 함께 써요.
+5. 둘 다 없으면 로컬 파일 저장소를 써요. Vercel에 배포할 때는 파일이 유지되지 않으니 Supabase를 꼭 연결해 주세요.
 
 ### 4. 웹 푸시 — `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 `npm run vapid`를 실행하면 키 한 쌍이 나와요. `VAPID_SUBJECT`는 `mailto:본인메일` 형식.

@@ -227,7 +227,11 @@ const localStore: Store = {
 
 // ───────────────────────── Supabase 저장소 ─────────────────────────
 
-function supabaseStore(sb: SupabaseClient): Store {
+// 다른 앱과 같은 Supabase 프로젝트를 나눠 써도 섞이지 않게 표 이름 앞에 붙여요(기본 mn_).
+const TABLE_PREFIX = process.env.SUPABASE_TABLE_PREFIX ?? "mn_";
+
+function supabaseStore(client: SupabaseClient): Store {
+  const sb = { from: (table: string) => client.from(TABLE_PREFIX + table) };
   const uid = DEFAULT_USER_ID;
 
   async function ensureProfile() {
