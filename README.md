@@ -4,6 +4,8 @@
 
 > 정보 제공용이며 매수·매도 권유가 아니에요.
 
+배포 주소: https://morning-market-note.vercel.app (Vercel, `main` 브랜치에 푸시하면 자동 배포)
+
 ## 바로 실행
 
 ```bash
