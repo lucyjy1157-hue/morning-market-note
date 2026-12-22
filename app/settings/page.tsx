@@ -92,7 +92,6 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <H2>알림</H2>
           <Card className="flex flex-col gap-3 p-[18px]">
             <span className="text-base font-bold">휴대폰 알림</span>
-            <Body size={13}>아이폰은 홈 화면에 추가한 앱에서 켤 수 있어요.</Body>
             <PushButton variant="outline" />
             <form action="/api/push/test" method="post" className="flex flex-col gap-2">
               <button type="submit" className="btn btn-soft w-full">

@@ -218,7 +218,7 @@ export async function composeMorning(): Promise<MorningBrief> {
     {
       text:
         snap.usdkrw.value >= 1450
-          ? `조심할 점: 원달러 ${snap.usdkrw.value.toFixed(1)}원, 1,450원 위에선 외국인 매도가 늘 수 있어요`
+          ? `조심할 점: 원달러 ${Math.round(snap.usdkrw.value).toLocaleString("ko-KR")}원, 1,450원 위에선 외국인 매도가 늘 수 있어요`
           : key
             ? `조심할 점: ${relativeDay(key.date, today)} ${key.title} 전후 변동성`
             : "조심할 점: 거래량이 적은 날은 작은 매매에도 흔들려요",
@@ -345,14 +345,14 @@ export async function composeClosing(): Promise<ClosingBrief> {
   const k = b.snap.kospi.changePct;
   const close = k > 0.3 ? "올라" : k < -0.3 ? "내려" : "보합으로";
   const headline: Headline = {
-    pre: `코스피는 ${signedPct(k)} ${close} 마감했고, `,
+    pre: `코스피는 ${Math.abs(k) > 0.3 ? `${Math.abs(k).toFixed(2)}%` : signedPct(k)} ${close} 마감했고, `,
     mark: strong[0] ? `${strong[0].name.split("(")[0]}${weak[0] ? `${josa(strong[0].name.split("(")[0], "이", "가")} 버티고 ${weak[0].name.split("(")[0]}${josa(weak[0].name.split("(")[0], "이", "가")} 끌어내렸어요` : `${josa(strong[0].name.split("(")[0], "이", "가")} 강했어요`}` : "섹터별 차이는 크지 않았어요",
     post: ".",
   };
   const fb = b.snap.foreignNetBuy;
   const reasons = [
     fb != null ? `외국인은 ${fb >= 0 ? "순매수" : "순매도"} ${Math.abs(fb).toLocaleString("ko-KR")}억 원이었어요.` : null,
-    `원달러는 ${b.snap.usdkrw.value.toFixed(1)}원(${b.snap.usdkrw.change >= 0 ? "+" : "−"}${Math.abs(b.snap.usdkrw.change).toFixed(1)}원)으로 ${b.snap.usdkrw.change >= 0 ? "올라 외국인 매도에 영향을 줬을 수 있어요" : "내려 외국인 수급에 우호적이었어요"}.`,
+    `원달러 환율은 ${Math.abs(b.snap.usdkrw.change).toFixed(1)}원 ${b.snap.usdkrw.change >= 0 ? "올라 외국인 매도에 영향을 줬을 수 있어요" : "내려 외국인 수급에 우호적이었어요"}.`,
     strong[0] ? `${strong[0].name}${josa(strong[0].name, "은", "는")} 코스피보다 ${strong[0].relPct.toFixed(1)}%p 강했어요.` : null,
   ]
     .filter(Boolean)

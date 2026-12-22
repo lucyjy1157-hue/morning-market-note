@@ -42,12 +42,7 @@ export default async function Welcome() {
           <div className="flex flex-col gap-2">
             <h2 className="m-0 text-lg font-bold">홈 화면에 추가하기</h2>
             <p className="m-0 text-base leading-[1.7] text-ink-2">
-              사파리 아래쪽의 공유 버튼{" "}
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#22201C" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="공유" className="inline align-[-2px]">
-                <path d="M8 1.5v9M5 4.5l3-3 3 3" />
-                <path d="M4.5 7h-1v7.5h9V7h-1" />
-              </svg>{" "}
-              을 누르고 &apos;홈 화면에 추가&apos;를 고르세요. 앱처럼 열리고, 알림도 받을 수 있어요.
+              사파리 주소창 왼쪽의 <b>≡</b> → <b>공유</b> → <b>더 보기(∨)</b> → <b>홈 화면에 추가</b>를 차례로 눌러 주세요. 아래쪽에 공유 버튼이 따로 보이면 그 버튼부터 눌러도 돼요. 앱처럼 열리고, 알림도 받을 수 있어요.
             </p>
           </div>
         </li>
@@ -55,8 +50,8 @@ export default async function Welcome() {
           <span className="w-[22px] shrink-0 font-serif text-step leading-none font-black text-accent">2</span>
           <div className="flex flex-1 flex-col gap-[10px]">
             <h2 className="m-0 text-lg font-bold">알림 켜기</h2>
-            <p className="m-0 text-base leading-[1.7] text-ink-2">홈 화면 아이콘으로 다시 연 다음, 아래 버튼을 눌러 주세요. 브리핑 시간마다 알려 드려요.</p>
-            <PushButton />
+            <p className="m-0 text-base leading-[1.7] text-ink-2">홈 화면 아이콘으로 다시 열면 여기에 알림을 켜는 버튼이 나와요. 브리핑 시간마다 알려 드려요.</p>
+            <PushButton hideSteps />
             <p className="m-0 text-xs leading-[1.6] text-muted">&apos;허용 안 함&apos;을 누르면 다시 물어볼 수 없어요. 그럴 땐 홈 화면 아이콘을 지웠다가 다시 추가해 주세요.</p>
           </div>
         </li>

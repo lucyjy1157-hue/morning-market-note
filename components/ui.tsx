@@ -71,9 +71,15 @@ export function Lead({ children, size = 23 }: { children: ReactNode; size?: 22 |
   );
 }
 
+/** iOS 사파리는 '2.4원'을 소수점 뒤에서 줄바꿈한다. 소수점이 든 숫자는 단위까지 한 덩어리로 묶는다. */
+function keep(c: ReactNode): ReactNode {
+  if (typeof c !== "string") return c;
+  return c.split(/([+−±]?[\d,]+\.\d+(?:%p|%|[가-힣]{1,3})?)/).map((s, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{s}</span> : s));
+}
+
 export function Body({ children, size = 14, className = "" }: { children: ReactNode; size?: 12 | 13 | 14; className?: string }) {
   const s = size === 12 ? "text-xs text-muted leading-[1.6]" : size === 13 ? "text-sm leading-[1.7] text-ink-2" : "text-base leading-[1.75] text-ink-2";
-  return <p className={`m-0 ${s} ${className}`}>{children}</p>;
+  return <p className={`m-0 ${s} ${className}`}>{keep(children)}</p>;
 }
 
 export function Card({ children, className = "", radius = 18 }: { children: ReactNode; className?: string; radius?: 12 | 14 | 16 | 18 }) {

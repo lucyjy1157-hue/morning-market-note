@@ -68,7 +68,7 @@ export default async function StockDetail({ params, searchParams }: { params: Pr
 
         {verdict ? (
           <Card className="flex flex-col gap-2 p-[18px]">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="m-0 font-serif text-h2 font-bold">시장 탓일까, 종목 탓일까</h2>
               <Badge tone={verdict.tone}>{verdict.text}</Badge>
             </div>
