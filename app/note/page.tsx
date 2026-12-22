@@ -18,7 +18,7 @@ export default async function MorningNote() {
   const milestoneLabels = ["10만", "50만", "100만", "300만"];
   return (
     <>
-      <SampleBanner show={snap.isSample || m.goalIsSample} parts={snap.isSample ? snap.sampleParts : ["목표"]} />
+      <SampleBanner show parts={[...snap.sampleParts, "뉴스", ...(m.goalIsSample ? ["목표"] : [])]} />
       <Masthead date={koreanDate(m.today)} tag={`${m.settings.briefTimes["0730"]} · 상세판`} title="아침 시장 노트" side={`${m.settings.displayName} 님 전용`} subtitle="좋은 아침이에요. 오늘 시장, 이것부터 보면 돼요." />
       <Main>
         <section className="flex flex-col gap-3">

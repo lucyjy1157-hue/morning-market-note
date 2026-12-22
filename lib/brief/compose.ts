@@ -263,7 +263,7 @@ export interface QuickBrief extends Base {
 export async function composeQuick(slot: "0910" | "1200"): Promise<QuickBrief> {
   const b = await loadBase();
   // 샘플일 때만: 09:10은 장 초반이라 움직임을 작게 보여 준다
-  if (b.snap.isSample && slot === "0910") {
+  if (!b.snap.quotesLive && slot === "0910") {
     const f = 0.6;
     b.snap.kospi = { ...b.snap.kospi, changePct: Math.round(b.snap.kospi.changePct * f * 100) / 100 };
     b.snap.kosdaq = { ...b.snap.kosdaq, changePct: Math.round(b.snap.kosdaq.changePct * f * 100) / 100 };

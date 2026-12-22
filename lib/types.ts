@@ -72,6 +72,8 @@ export interface MarketSnapshot {
   asOf: string;
   period: Period;
   isSample: boolean;
+  /** 지수·종목·섹터가 모두 실제 시세인지 */
+  quotesLive: boolean;
   /** 샘플로 채워진 항목 이름 */
   sampleParts: string[];
   kospi: Quote;

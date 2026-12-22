@@ -17,7 +17,7 @@ export default async function Closing() {
   const { snap, goal } = c;
   return (
     <>
-      <SampleBanner show={snap.isSample || c.goalIsSample} parts={snap.isSample ? snap.sampleParts : ["목표"]} />
+      <SampleBanner show={snap.isSample || c.goalIsSample} parts={[...snap.sampleParts, ...(c.goalIsSample ? ["목표"] : [])]} />
       <Masthead date={koreanDate(c.today)} tag={`${c.settings.briefTimes["1700"]} · 장마감`} title="장마감 회고" side={`${c.settings.displayName} 님 전용`} subtitle="오늘도 수고했어요. 시장이 어땠는지 같이 정리해요." />
       <Main>
         <section className="flex flex-col gap-3">

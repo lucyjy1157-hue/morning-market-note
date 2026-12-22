@@ -5,7 +5,7 @@ import { SampleBanner } from "@/components/SampleBanner";
 import { Badge, BackLink, Body, Card, Disclaimer, Eyebrow, H2, Lead, Main, Masthead, MiniStat, Segmented } from "@/components/ui";
 import { allEvents } from "@/lib/calendar";
 import { getMarketSnapshot, PERIOD_LABEL, parsePeriod } from "@/lib/data";
-import { priceText, signedPct, signedPp } from "@/lib/brief/text";
+import { josa, priceText, signedPct, signedPp } from "@/lib/brief/text";
 import { SECTORS, STOCKS } from "@/lib/sample-data";
 import { getStore } from "@/lib/store";
 import { koreanDate, koreanMonthDay, todayKst } from "@/lib/time";
@@ -34,10 +34,10 @@ export default async function StockDetail({ params, searchParams }: { params: Pr
   const verdict = !q
     ? null
     : q.relPct <= -1.5
-      ? { tone: "down" as const, text: `${base.name}보다 유독 약해요`, line: `${base.name}가 ${signedPct(base.pct)}일 때 이 종목은 ${signedPct(q.changePct)}예요. 시장 전체 탓보다 종목·섹터 쪽 이유가 있을 수 있어요.` }
+      ? { tone: "down" as const, text: `${base.name}보다 유독 약해요`, line: `${base.name}${josa(base.name, "이", "가")} ${signedPct(base.pct)}일 때 이 종목은 ${signedPct(q.changePct)}예요. 시장 전체 탓보다 종목·섹터 쪽 이유가 있을 수 있어요.` }
       : q.relPct >= 1.5
         ? { tone: "up" as const, text: `${base.name}보다 강해요`, line: `${base.name}보다 ${signedPp(q.relPct)} 더 움직였어요. 종목·섹터 쪽 호재가 있었을 수 있어요.` }
-        : { tone: "up" as const, text: "시장과 비슷해요", line: `${base.name}와 비슷하게 움직였어요. 오늘 등락은 시장 전체 분위기 영향이 커 보여요.` };
+        : { tone: "up" as const, text: "시장과 비슷해요", line: `${base.name}${josa(base.name, "과", "와")} 비슷하게 움직였어요. 오늘 등락은 시장 전체 분위기 영향이 커 보여요.` };
   const related = events.filter((e) => e.sectors.includes(info.sectorId) && e.date >= todayKst()).filter((e, i, arr) => arr.findIndex((x) => x.seriesKey === e.seriesKey) === i).slice(0, 3);
   const watching = settings.watchlist.includes(info.code);
   const periods: Period[] = ["1d", "1w", "1m", "3m"];
@@ -83,8 +83,8 @@ export default async function StockDetail({ params, searchParams }: { params: Pr
 
         <section className="flex flex-col gap-3">
           <H2>최근 왜 움직였을까요</H2>
-          <Body>{q?.why || "아직 정리된 이유가 없어요."}</Body>
-          <Body size={12}>가능한 이유를 정리한 것이며, 원인을 단정하지 않아요.</Body>
+          <Body>{q?.why || "뉴스를 아직 연결하지 않아서 이유까지는 알 수 없어요. 위의 지수 비교로 시장 탓인지 종목 탓인지 먼저 가늠해 보세요."}</Body>
+          {q?.why ? <Body size={12}>가능한 이유를 정리한 것이며, 원인을 단정하지 않아요.</Body> : null}
         </section>
 
         <section className="flex flex-col gap-1">

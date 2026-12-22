@@ -41,7 +41,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <SampleBanner show={snap.isSample} parts={snap.sampleParts} />
+      <SampleBanner show parts={[...snap.sampleParts, "한국 기준금리"]} />
       <Masthead date={koreanDate(today)} tag={`${snap.asOf} 기준`} title="시장 대시보드" side={<Link href="/settings" className="text-xs text-muted">설정</Link>}>
         <Segmented label="기간" cols={4} items={periods.map((p) => ({ href: `/dashboard?period=${p}`, label: PERIOD_LABEL[p], on: p === period }))} />
       </Masthead>
@@ -61,7 +61,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </div>
             ))}
           </div>
-          <Body size={12}>작은 선은 선택한 기간({PERIOD_LABEL[period]})의 흐름이에요.</Body>
+          <Body size={12}>작은 선은 {period === "1d" ? "최근 1개월" : `선택한 기간(${PERIOD_LABEL[period]})`}의 흐름이에요.</Body>
         </section>
 
         <Card className="flex flex-col gap-[14px] p-[18px]">

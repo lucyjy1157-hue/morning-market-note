@@ -1,10 +1,12 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { getStore } from "../store";
 
 /**
  * 한국투자증권 KIS Open API 어댑터.
  * - 접근 토큰은 24시간 유효 → 저장소(api_tokens)와 메모리에 캐시해 재사용. 발급은 1분에 1번만 가능.
- * - 초당 호출 제한(실전 20건/초, 모의 2건/초)에 걸리지 않도록 모든 호출을 한 줄로 세우고 간격을 둔다.
+ * - 초당 호출 한도는 계정마다 다르다(새로 신청한 계정은 훨씬 낮음). 시작 간격을 띄우고, 한도 초과(EGW00201)를 받으면
+ *   간격을 스스로 넓혀 다시 시도한다.
  * 참고: https://apiportal.koreainvestment.com
  */
 
@@ -17,15 +19,17 @@ export function kisConfigured() {
 }
 
 // ── 호출 간격 제한 ──
-let queue: Promise<unknown> = Promise.resolve();
+const SLOW_INTERVAL = 450;
+const MAX_TRIES = 6;
+let interval = MIN_INTERVAL;
 let lastCall = 0;
-function throttle<T>(fn: () => Promise<T>): Promise<T> {
-  const run = queue.then(async () => {
-    const wait = lastCall + MIN_INTERVAL - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    lastCall = Date.now();
-    return fn();
-  });
+let queue: Promise<unknown> = Promise.resolve();
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const pause = () => sleep(Math.max(0, lastCall + interval - Date.now()));
+
+/** 한 번에 하나씩. 한도 초과로 다시 시도하는 동안 뒤 호출이 끼어들지 않아 거절이 거절을 부르지 않는다. */
+function inLine<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn);
   queue = run.catch(() => undefined);
   return run;
 }
@@ -63,38 +67,62 @@ async function getToken(): Promise<string> {
   return issuing;
 }
 
-// ── 짧은 응답 캐시 (같은 화면을 여러 번 열 때 호출 절약) ──
-const cache = new Map<string, { at: number; data: unknown }>();
+// ── 짧은 응답 캐시 (같은 화면을 여러 번 열 때 호출 절약, 동시에 같은 요청이면 하나로 합침) ──
+const cache = new Map<string, { at: number; data: Promise<unknown> }>();
 const TTL = 60_000;
 
-async function get<T>(path: string, trId: string, params: Record<string, string>): Promise<T> {
+function get<T>(path: string, trId: string, params: Record<string, string>): Promise<T> {
   const qs = new URLSearchParams(params).toString();
   const key = `${trId}?${qs}`;
+  const now = Date.now();
+  for (const [k, v] of cache) if (now - v.at >= TTL) cache.delete(k);
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < TTL) return hit.data as T;
-  const token = await getToken();
-  const data = await throttle(async () => {
-    const res = await fetch(`${BASE}${path}?${qs}`, {
-      headers: {
-        "content-type": "application/json; charset=utf-8",
-        authorization: `Bearer ${token}`,
-        appkey: process.env.KIS_APP_KEY!,
-        appsecret: process.env.KIS_APP_SECRET!,
-        tr_id: trId,
-        custtype: "P",
-      },
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`KIS ${trId} 실패 (${res.status})`);
-    const json = (await res.json()) as { rt_cd: string; msg1?: string } & T;
-    if (json.rt_cd !== "0") throw new Error(`KIS ${trId}: ${json.msg1 ?? "오류"}`);
-    return json as T;
-  });
-  cache.set(key, { at: Date.now(), data });
+  if (hit) return hit.data as Promise<T>;
+  const data = request<T>(`${BASE}${path}?${qs}`, trId);
+  cache.set(key, { at: now, data });
+  data.catch(() => cache.delete(key));
   return data;
 }
 
+async function request<T>(url: string, trId: string): Promise<T> {
+  const token = await getToken();
+  return inLine(async () => {
+    for (let tries = 1; ; tries++) {
+      await pause();
+      lastCall = Date.now();
+      const res = await fetch(url, {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          authorization: `Bearer ${token}`,
+          appkey: process.env.KIS_APP_KEY!,
+          appsecret: process.env.KIS_APP_SECRET!,
+          tr_id: trId,
+          custtype: "P",
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      const json = (await res.json().catch(() => null)) as ({ rt_cd: string; msg_cd?: string; msg1?: string } & T) | null;
+      if (json?.rt_cd === "0") return json;
+      if (json?.msg_cd === "EGW00201" && tries < MAX_TRIES) {
+        interval = Math.max(interval, SLOW_INTERVAL);
+        continue;
+      }
+      throw new Error(`KIS ${trId} 실패 (${res.status}) ${json?.msg1 ?? ""}`.trim());
+    }
+  });
+}
+
 const num = (s: string | undefined) => (s == null || s === "" ? NaN : Number(s));
+/** 비어 있거나 0인 시세는 실제 값이 아니므로 실패로 본다 */
+const price = (s: string | undefined, what: string) => {
+  const n = num(s);
+  if (!(n > 0)) throw new Error(`KIS ${what} 값이 비어 있어요`);
+  return n;
+};
+/** 지난 종가는 거의 바뀌지 않으니 한 시간 단위로 서버끼리 나눠 쓴다 */
+const hourly = (name: string, args: string[], fn: () => Promise<number[]>) =>
+  unstable_cache(fn, ["kis-closes", ENV, name, ...args, new Date().toISOString().slice(0, 13)], { revalidate: 7200 })();
 const yyyymmdd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
 
 // ───────────── 국내 ─────────────
@@ -106,41 +134,68 @@ export async function kisDomesticIndex(code: "0001" | "1001") {
     "FHPUP02100000",
     { FID_COND_MRKT_DIV_CODE: "U", FID_INPUT_ISCD: code },
   );
-  return { value: num(json.output.bstp_nmix_prpr), changePct: num(json.output.bstp_nmix_prdy_ctrt), change: num(json.output.bstp_nmix_prdy_vrss) };
+  return { value: price(json.output.bstp_nmix_prpr, code), changePct: num(json.output.bstp_nmix_prdy_ctrt), change: num(json.output.bstp_nmix_prdy_vrss) };
 }
 
-/** 국내 업종 지수 일별 종가 (오래된 것 → 최신) */
-export async function kisDomesticIndexDaily(code: "0001" | "1001", days: number) {
-  const end = new Date();
-  const start = new Date(end.getTime() - days * 1.6 * 86_400_000);
-  const json = await get<{ output2: { stck_bsop_date: string; bstp_nmix_prpr: string }[] }>(
-    "/uapi/domestic-stock/v1/quotations/inquire-daily-indexchartprice",
-    "FHKUP03500100",
-    { FID_COND_MRKT_DIV_CODE: "U", FID_INPUT_ISCD: code, FID_INPUT_DATE_1: yyyymmdd(start), FID_INPUT_DATE_2: yyyymmdd(end), FID_PERIOD_DIV_CODE: "D" },
+/**
+ * 시장별 투자자 매매동향(일별). 한 번에 300거래일이 와서 지수 흐름과 외국인 순매수를 함께 얻는다.
+ * (업종 기간별 시세 API 는 한 번에 50일뿐이라 3개월을 못 채운다.)
+ */
+export async function kisMarketDaily(code: "0001" | "1001") {
+  const today = yyyymmdd(new Date(Date.now() + 9 * 3_600_000));
+  const json = await get<{ output: { stck_bsop_date: string; bstp_nmix_prpr: string; frgn_ntby_tr_pbmn: string }[] }>(
+    "/uapi/domestic-stock/v1/quotations/inquire-investor-daily-by-market",
+    "FHPTJ04040000",
+    {
+      FID_COND_MRKT_DIV_CODE: "U",
+      FID_INPUT_ISCD: code,
+      FID_INPUT_DATE_1: today,
+      FID_INPUT_ISCD_1: code === "0001" ? "KSP" : "KSQ",
+      FID_INPUT_DATE_2: today,
+      FID_INPUT_ISCD_2: code,
+    },
   );
-  return json.output2.map((r) => num(r.bstp_nmix_prpr)).filter(Number.isFinite).reverse().slice(-days - 1);
+  const rows = json.output.filter((r) => num(r.bstp_nmix_prpr) > 0);
+  if (!rows.length) throw new Error(`KIS ${code} 일별 값이 비어 있어요`);
+  return {
+    /** 오래된 것 → 최신 */
+    closes: rows.map((r) => num(r.bstp_nmix_prpr)).reverse(),
+    /** 가장 최근 거래일의 외국인 순매수(억 원). 원자료는 백만 원 단위 */
+    foreignNetBuy: Math.round(num(rows[0].frgn_ntby_tr_pbmn) / 100),
+  };
 }
 
-/** 국내 주식 현재가 */
-export async function kisDomesticPrice(code: string) {
-  const json = await get<{ output: { stck_prpr: string; prdy_ctrt: string; frgn_ntby_qty?: string } }>(
-    "/uapi/domestic-stock/v1/quotations/inquire-price",
-    "FHKST01010100",
-    { FID_COND_MRKT_DIV_CODE: "J", FID_INPUT_ISCD: code },
-  );
-  return { price: num(json.output.stck_prpr), changePct: num(json.output.prdy_ctrt) };
+/** 국내 주식 현재가를 한 번에 최대 30종목 */
+export async function kisDomesticPrices(codes: string[]) {
+  const out = new Map<string, { price: number; changePct: number }>();
+  for (let i = 0; i < codes.length; i += 30) {
+    const params: Record<string, string> = {};
+    codes.slice(i, i + 30).forEach((c, n) => {
+      params[`FID_COND_MRKT_DIV_CODE_${n + 1}`] = "J";
+      params[`FID_INPUT_ISCD_${n + 1}`] = c;
+    });
+    const json = await get<{ output: { inter_shrn_iscd: string; inter2_prpr: string; prdy_ctrt: string }[] }>(
+      "/uapi/domestic-stock/v1/quotations/intstock-multprice",
+      "FHKST11300006",
+      params,
+    );
+    for (const r of json.output) if (r.inter_shrn_iscd) out.set(r.inter_shrn_iscd, { price: price(r.inter2_prpr, r.inter_shrn_iscd), changePct: num(r.prdy_ctrt) });
+  }
+  return out;
 }
 
-/** 국내 주식 일별 종가 (오래된 것 → 최신) */
-export async function kisDomesticDaily(code: string, days: number) {
-  const end = new Date();
-  const start = new Date(end.getTime() - days * 1.6 * 86_400_000);
-  const json = await get<{ output2: { stck_clpr: string }[] }>(
-    "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice",
-    "FHKST03010100",
-    { FID_COND_MRKT_DIV_CODE: "J", FID_INPUT_ISCD: code, FID_INPUT_DATE_1: yyyymmdd(start), FID_INPUT_DATE_2: yyyymmdd(end), FID_PERIOD_DIV_CODE: "D", FID_ORG_ADJ_PRC: "0" },
-  );
-  return json.output2.map((r) => num(r.stck_clpr)).filter(Number.isFinite).reverse().slice(-days - 1);
+/** 국내 주식 일별 종가 (오래된 것 → 최신, 최대 100일) */
+export function kisDomesticDaily(code: string) {
+  return hourly("kr", [code], async () => {
+    const end = new Date(Date.now() + 9 * 3_600_000);
+    const start = new Date(end.getTime() - 110 * 86_400_000);
+    const json = await get<{ output2: { stck_clpr: string }[] }>(
+      "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice",
+      "FHKST03010100",
+      { FID_COND_MRKT_DIV_CODE: "J", FID_INPUT_ISCD: code, FID_INPUT_DATE_1: yyyymmdd(start), FID_INPUT_DATE_2: yyyymmdd(end), FID_PERIOD_DIV_CODE: "D", FID_ORG_ADJ_PRC: "0" },
+    );
+    return json.output2.map((r) => num(r.stck_clpr)).filter((n) => n > 0).reverse();
+  });
 }
 
 /** 국내 휴장일 조회. 개장일이면 true */
@@ -167,7 +222,7 @@ export async function kisOverseasPrice(symbol: string, excd: string) {
     EXCD: excd,
     SYMB: symbol,
   });
-  return { price: num(json.output.last), changePct: num(json.output.rate) };
+  return { price: price(json.output.last, symbol), changePct: num(json.output.rate) };
 }
 
 /**
@@ -175,31 +230,33 @@ export async function kisOverseasPrice(symbol: string, excd: string) {
  * 지수: marketDiv "N", 코드 COMP(나스닥 종합) · SPX(S&P 500)
  * 환율: marketDiv "X", 코드 FX@KRW(원달러)
  */
-export async function kisOverseasDaily(marketDiv: "N" | "X", code: string, days: number) {
+export async function kisOverseasDaily(marketDiv: "N" | "X", code: string) {
   const end = new Date();
-  const start = new Date(end.getTime() - Math.max(days, 2) * 1.6 * 86_400_000);
+  const start = new Date(end.getTime() - 110 * 86_400_000);
   const json = await get<{ output1: { ovrs_nmix_prpr: string; prdy_ctrt: string; ovrs_nmix_prdy_vrss: string }; output2: { ovrs_nmix_prpr: string }[] }>(
     "/uapi/overseas-price/v1/quotations/inquire-daily-chartprice",
     "FHKST03030100",
     { FID_COND_MRKT_DIV_CODE: marketDiv, FID_INPUT_ISCD: code, FID_INPUT_DATE_1: yyyymmdd(start), FID_INPUT_DATE_2: yyyymmdd(end), FID_PERIOD_DIV_CODE: "D" },
   );
   return {
-    value: num(json.output1.ovrs_nmix_prpr),
+    value: price(json.output1.ovrs_nmix_prpr, code),
     changePct: num(json.output1.prdy_ctrt),
     change: num(json.output1.ovrs_nmix_prdy_vrss),
-    closes: json.output2.map((r) => num(r.ovrs_nmix_prpr)).filter(Number.isFinite).reverse().slice(-days - 1),
+    closes: json.output2.map((r) => num(r.ovrs_nmix_prpr)).filter((n) => n > 0).reverse(),
   };
 }
 
-/** 해외 주식 일별 종가 (오래된 것 → 최신) */
-export async function kisOverseasStockDaily(symbol: string, excd: string, days: number) {
-  const json = await get<{ output2: { clos: string }[] }>("/uapi/overseas-price/v1/quotations/dailyprice", "HHDFS76240000", {
-    AUTH: "",
-    EXCD: excd,
-    SYMB: symbol,
-    GUBN: "0",
-    BYMD: "",
-    MODP: "1",
+/** 해외 주식 일별 종가 (오래된 것 → 최신, 100일) */
+export function kisOverseasStockDaily(symbol: string, excd: string) {
+  return hourly("us", [excd, symbol], async () => {
+    const json = await get<{ output2: { clos: string }[] }>("/uapi/overseas-price/v1/quotations/dailyprice", "HHDFS76240000", {
+      AUTH: "",
+      EXCD: excd,
+      SYMB: symbol,
+      GUBN: "0",
+      BYMD: "",
+      MODP: "1",
+    });
+    return json.output2.map((r) => num(r.clos)).filter((n) => n > 0).reverse();
   });
-  return json.output2.map((r) => num(r.clos)).filter(Number.isFinite).reverse().slice(-days - 1);
 }

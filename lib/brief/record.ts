@@ -28,10 +28,10 @@ export async function saveTodayReactions(date = todayKst()): Promise<CalendarRec
       nasdaqPct: snap.nasdaq.changePct,
       sectorMoves: related.map((id) => ({ sectorId: id, relPct: snap.sectors.find((s) => s.id === id)?.relPct ?? 0 })),
       stockMoves: snap.stocks.filter((s) => related.includes(s.sectorId)).map((s) => ({ code: s.code, changePct: s.changePct })),
-      memo: `${snap.isSample ? "[샘플 시세로 저장됨] " : ""}코스피 ${snap.kospi.changePct.toFixed(2)}%, 관련 섹터 평균 코스피 대비 ${(
+      memo: `${!snap.quotesLive ? "[샘플 시세로 저장됨] " : ""}코스피 ${snap.kospi.changePct.toFixed(2)}%, 관련 섹터 평균 코스피 대비 ${(
         related.reduce((a, id) => a + (snap.sectors.find((s) => s.id === id)?.relPct ?? 0), 0) / related.length
       ).toFixed(1)}%p`,
-      isSample: snap.isSample,
+      isSample: !snap.quotesLive,
     };
     await store.saveRecord(rec);
     saved.push(rec);

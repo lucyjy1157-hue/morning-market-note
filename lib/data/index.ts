@@ -15,8 +15,8 @@ import {
   kisConfigured,
   kisDomesticDaily,
   kisDomesticIndex,
-  kisDomesticIndexDaily,
-  kisDomesticPrice,
+  kisDomesticPrices,
+  kisMarketDaily,
   kisOverseasDaily,
   kisOverseasPrice,
   kisOverseasStockDaily,
@@ -52,6 +52,17 @@ function sampleSpark(seed: number, changePct: number, points = 24): number[] {
   return out;
 }
 
+/**
+ * 최근 days 거래일 구간. 마지막 값은 현재가로 맞춘다.
+ * 일별 목록의 마지막이 전일 종가면(오늘 줄이 아직 없음) 현재가를 덧붙이고, 오늘 줄이면 바꿔 넣는다.
+ */
+function windowOf(closes: number[], days: number, now: number, prev: number): number[] {
+  const last = closes.at(-1) ?? 0;
+  const todayMissing = Math.abs(last - prev) / prev < 0.0002;
+  const all = todayMissing ? [...closes, now] : [...closes.slice(0, -1), now];
+  if (all.length < days + 1) throw new Error(`일별 종가가 ${days}일치보다 적어요`);
+  return all.slice(-days - 1);
+}
 const pct = (closes: number[]) => (closes.length > 1 ? ((closes.at(-1)! - closes[0]) / closes[0]) * 100 : NaN);
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 
@@ -75,6 +86,7 @@ function buildSample(period: Period, watchlist: string[]): MarketSnapshot {
     asOf: "15:30",
     period,
     isSample: true,
+    quotesLive: false,
     sampleParts: ["지수", "환율", "달러 인덱스", "빅스", "섹터", "종목", "물가·금리"],
     kospi,
     kosdaq: q("kosdaq"),
@@ -135,50 +147,59 @@ export async function getMarketSnapshot(period: Period = "1d", watchlist: string
   const days = PERIOD_DAYS[period];
 
   if (hasKis) {
-    await attempt("지수", parts, async () => {
-      const idx = async (code: "0001" | "1001"): Promise<Quote> => {
-        const now = await kisDomesticIndex(code);
-        if (period === "1d") return { ...now, spark: undefined };
-        const closes = await kisDomesticIndexDaily(code, days);
-        return { value: now.value, changePct: round(pct(closes)), spark: closes };
+    // 1일은 등락률은 하루치, 흐름선은 최근 한 달을 보여 준다
+    const sparkDays = period === "1d" ? PERIOD_DAYS["1m"] : days;
+    // 샘플 해설 문장이 실제 시세 옆에 붙지 않게 비운다
+    snap.foreignNetBuy = undefined;
+    snap.usMarketNote = snap.closingNote = "";
+    snap.intradayNote = { "0910": "", "1200": "" };
+
+    const indices = attempt("지수", parts, async () => {
+      const kr = async (code: "0001" | "1001"): Promise<Quote & { foreign: number }> => {
+        const [now, daily] = await Promise.all([kisDomesticIndex(code), kisMarketDaily(code)]);
+        const spark = windowOf(daily.closes, sparkDays, now.value, now.value - now.change);
+        return { value: now.value, changePct: period === "1d" ? now.changePct : round(pct(spark)), spark, foreign: daily.foreignNetBuy };
       };
       const us = async (code: "COMP" | "SPX"): Promise<Quote> => {
-        const r = await kisOverseasDaily("N", code, days);
-        return { value: r.value, changePct: period === "1d" ? r.changePct : round(pct(r.closes)), spark: r.closes };
+        const r = await kisOverseasDaily("N", code);
+        const spark = windowOf(r.closes, sparkDays, r.value, r.value - r.change);
+        return { value: r.value, changePct: period === "1d" ? r.changePct : round(pct(spark)), spark };
       };
-      snap.kospi = await idx("0001");
-      snap.kosdaq = await idx("1001");
-      snap.nasdaq = await us("COMP");
-      snap.sp500 = await us("SPX");
+      const [kospi, kosdaq, nasdaq, sp500] = await Promise.all([kr("0001"), kr("1001"), us("COMP"), us("SPX")]);
+      const { foreign, ...k } = kospi;
+      Object.assign(snap, { kospi: k, kosdaq: { value: kosdaq.value, changePct: kosdaq.changePct, spark: kosdaq.spark }, nasdaq, sp500 });
+      snap.foreignNetBuy = Number.isFinite(foreign) ? foreign : undefined;
     });
-    await attempt("환율", parts, async () => {
-      const r = await kisOverseasDaily("X", "FX@KRW", days);
-      const change = period === "1d" ? r.change : r.closes.at(-1)! - r.closes[0];
-      snap.usdkrw = { value: r.value, change: round(change, 1), changePct: round((change / r.value) * 100) };
+    const fx = attempt("환율", parts, async () => {
+      const r = await kisOverseasDaily("X", "FX@KRW");
+      const base = period === "1d" ? r.value - r.change : windowOf(r.closes, days, r.value, r.value - r.change)[0];
+      const change = r.value - base;
+      snap.usdkrw = { value: r.value, change: round(change, 1), changePct: round((change / base) * 100) };
     });
-    await attempt("종목", parts, async () => {
+    const stocks = attempt("종목", parts, async () => {
       const codes = new Set([...watchlist, ...SECTORS.flatMap((s) => (s.tracked ? s.leaders : []))]);
-      const out: StockQuote[] = [];
-      for (const code of codes) {
-        const info = STOCKS.find((s) => s.code === code);
-        if (!info) continue;
-        let price: number;
-        let changePct: number;
-        if (info.market === "KR") {
-          const now = await kisDomesticPrice(code);
-          price = now.price;
-          changePct = period === "1d" ? now.changePct : round(pct(await kisDomesticDaily(code, days)));
-        } else {
-          const now = await kisOverseasPrice(code, info.exchange ?? "NAS");
-          price = now.price;
-          changePct = period === "1d" ? now.changePct : round(pct(await kisOverseasStockDaily(code, info.exchange ?? "NAS", days)));
-        }
-        const base = info.market === "KR" ? snap.kospi.changePct : snap.nasdaq.changePct;
-        out.push({ ...info, price, changePct, relPct: round(changePct - base, 1), why: SAMPLE_STOCK_QUOTES[code]?.why ?? "" });
-      }
-      snap.stocks = out;
+      const infos = [...codes].map((c) => STOCKS.find((s) => s.code === c)).filter((x) => x !== undefined);
+      const krNow = kisDomesticPrices(infos.filter((i) => i.market === "KR").map((i) => i.code));
+      return Promise.all(
+        infos.map(async (info) => {
+          const kr = info.market === "KR";
+          const exchange = info.exchange ?? "NAS";
+          const now = kr ? (await krNow).get(info.code) : await kisOverseasPrice(info.code, exchange);
+          if (!now) throw new Error(`${info.name} 시세가 없어요`);
+          const changePct =
+            period === "1d" ? now.changePct : round(pct(windowOf(await (kr ? kisDomesticDaily(info.code) : kisOverseasStockDaily(info.code, exchange)), days, now.price, now.price / (1 + now.changePct / 100))));
+          return { info, price: now.price, changePct };
+        }),
+      );
     });
-    if (!parts.has("종목")) {
+    await Promise.all([indices, fx]);
+    const got = await stocks;
+    // 종목·섹터는 지수 대비로 보여 주므로 지수까지 실제일 때만 바꾼다
+    if (got && !parts.has("지수")) {
+      snap.stocks = got.map(({ info, price, changePct }) => {
+        const base = info.market === "KR" ? snap.kospi.changePct : snap.nasdaq.changePct;
+        return { ...info, price, changePct, relPct: round(changePct - base, 1), why: "" };
+      });
       // 섹터 등락 = 대표 종목(한국) 등락의 단순 평균. 조선·방산처럼 거래소 업종 지수가 없는 테마도 같은 방식으로 잰다.
       snap.sectors = SECTORS.filter((s) => s.tracked).map((s) => {
         const moves = snap.stocks.filter((q) => s.leaders.includes(q.code) && q.market === "KR").map((q) => q.changePct);
@@ -186,7 +207,8 @@ export async function getMarketSnapshot(period: Period = "1d", watchlist: string
         return { id: s.id, name: s.name, changePct: round(avg), relPct: round(avg - snap.kospi.changePct, 1) };
       });
       parts.delete("섹터");
-    }
+      snap.quotesLive = true;
+    } else parts.add("종목");
     snap.asOf = new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }).format(new Date());
   }
 
@@ -204,8 +226,7 @@ export async function getMarketSnapshot(period: Period = "1d", watchlist: string
         m.id === "cpi" ? { ...m, value: `${cpi.toFixed(1)}%` } : m.id === "ppi" ? { ...m, value: `${ppi.toFixed(1)}%` } : m.id === "fedfunds" ? { ...m, value: `${ff.toFixed(2)}%` } : m,
       );
       snap.macro = macro;
-      // 한국 기준금리는 FRED 에 없어 샘플 값을 유지한다.
-      parts.add("한국 기준금리");
+      // 한국 기준금리는 FRED 에 없어 샘플 값을 유지한다(대시보드가 따로 표시).
     });
   }
 
@@ -226,8 +247,10 @@ export async function getPhaseInputs(): Promise<PhaseInputs> {
   const out: PhaseInputs = { kospi3mPct: SAMPLE_PERIOD_CHANGE["3m"].kospi, rateChange6m: -0.5, cpiYoy: 2.8, isSample: true };
   let live = 0;
   if (kisConfigured()) {
-    const closes = await kisDomesticIndexDaily("0001", 63).catch(() => null);
-    if (closes && closes.length > 1) {
+    const closes = await kisMarketDaily("0001")
+      .then((r) => r.closes.slice(-PERIOD_DAYS["3m"] - 1))
+      .catch(() => null);
+    if (closes && closes.length > PERIOD_DAYS["3m"]) {
       out.kospi3mPct = round(pct(closes));
       live++;
     }
