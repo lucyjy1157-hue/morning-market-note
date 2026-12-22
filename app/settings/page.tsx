@@ -1,3 +1,4 @@
+import { lockMode } from "@/lib/lock";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -239,6 +240,15 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               </p>
             ))}
           </MemoNote>
+        ) : null}
+
+        {lockMode() === "on" ? (
+          <form action="/api/lock" method="post" className="flex flex-col items-start gap-2">
+            <input type="hidden" name="intent" value="lock" />
+            <button type="submit" className="min-h-11 cursor-pointer rounded-full border border-ink bg-transparent px-[18px] font-[inherit] text-sm font-bold text-ink">
+              이 기기 잠그기
+            </button>
+          </form>
         ) : null}
 
         <Disclaimer />

@@ -13,6 +13,9 @@ export async function GET(req: Request) {
   if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
+  if (!secret && process.env.VERCEL) {
+    return NextResponse.json({ ok: false, error: "CRON_SECRET 이 필요해요" }, { status: 500 });
+  }
   const settings = await getStore().getSettings();
   const { phase } = estimatePhase(await getPhaseInputs());
   // TODO(데이터): 분기 수익률을 KIS 업종·종목 일별 시세로 계산해 sector_quarter_returns 에 쌓기. 지금은 샘플.

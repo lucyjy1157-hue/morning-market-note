@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   description: "한국·미국 주식을 함께 하는 초보 투자자를 위한 매일 아침 시장 브리핑",
   applicationName: "아침 시장 노트",
   appleWebApp: { capable: true, title: "시장 노트", statusBarStyle: "default" },
+  robots: { index: false, follow: false },
   formatDetection: { telephone: false },
 };
 
