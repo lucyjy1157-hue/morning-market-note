@@ -42,7 +42,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <>
       <SampleBanner show parts={[...snap.sampleParts, "한국 기준금리"]} />
-      <Masthead date={koreanDate(today)} tag={`${snap.asOf} 기준`} title="시장 대시보드" side={<Link href="/settings" className="text-xs text-muted">설정</Link>}>
+      <Masthead date={koreanDate(today)} tag={`${snap.asOf} 기준`} title="시장 대시보드">
         <Segmented label="기간" cols={4} items={periods.map((p) => ({ href: `/dashboard?period=${p}`, label: PERIOD_LABEL[p], on: p === period }))} />
       </Masthead>
       <Main top={22}>
@@ -118,7 +118,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <section className="flex flex-col gap-1">
           <div className="flex items-baseline justify-between border-b border-line pb-2">
             <h2 className="m-0 font-serif text-h2 font-bold">관심 종목</h2>
-            <Link href="/settings#watchlist" className="text-xs text-ink-2">
+            <Link href="/settings#watchlist" className="-my-3 -mr-2 inline-flex min-h-11 items-center px-2 text-xs text-ink-2">
               편집
             </Link>
           </div>
@@ -140,7 +140,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </Link>
             );
           })}
-          {watch.length === 0 ? <Body size={13}>설정에서 관심 종목을 추가해 보세요.</Body> : null}
+          {watch.length === 0 ? <Body size={13} className="pt-2">설정에서 관심 종목을 추가해 보세요.</Body> : null}
         </section>
 
         <section className="flex flex-col gap-1">

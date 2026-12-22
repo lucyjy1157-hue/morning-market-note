@@ -20,10 +20,10 @@ export function DiaryForm({ date, initial }: { date: string; initial: string }) 
           setStatus("");
         }}
         placeholder="예: 환율이 오르니 외국인이 팔았다"
-        className="box-border w-full resize-y rounded-xl border border-line bg-card px-[14px] py-3 font-[inherit] text-base leading-[1.6] text-ink"
+        className="field resize-y"
       />
       <div className="flex items-center gap-3">
-        <button type="button" onClick={save} className="min-h-11 cursor-pointer rounded-full border border-ink bg-transparent px-4 font-[inherit] text-sm font-bold text-ink">
+        <button type="button" onClick={save} className="btn btn-outline">
           일기 저장
         </button>
         <span className="text-xs text-muted" aria-live="polite">

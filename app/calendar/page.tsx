@@ -93,7 +93,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         {selected ? (
           <section className="flex flex-col gap-1">
             <H2>{koreanDate(selected)}</H2>
-            {dayEvents.length ? dayEvents.map((e) => <EventRow key={e.id} e={e} />) : <Body size={13}>이날은 등록된 일정이 없어요.</Body>}
+            {dayEvents.length ? dayEvents.map((e) => <EventRow key={e.id} e={e} />) : <Body size={13} className="pt-2">이날은 등록된 일정이 없어요.</Body>}
           </section>
         ) : null}
 
@@ -112,7 +112,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
         <section className="flex flex-col gap-1">
           <H2 right={<span className="text-muted">{monthEvents.length}개</span>}>{m}월 일정</H2>
-          {monthEvents.length ? monthEvents.map((e) => <EventRow key={e.id} e={e} showDate />) : <Body size={13}>이 달에는 등록된 일정이 없어요.</Body>}
+          {monthEvents.length ? monthEvents.map((e) => <EventRow key={e.id} e={e} showDate />) : <Body size={13} className="pt-2">이 달에는 등록된 일정이 없어요.</Body>}
         </section>
 
         <PillLink href="/calendar/new">일정 추가하기</PillLink>

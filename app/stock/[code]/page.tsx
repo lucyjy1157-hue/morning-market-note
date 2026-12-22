@@ -97,7 +97,7 @@ export default async function StockDetail({ params, searchParams }: { params: Pr
               </Link>
             ))
           ) : (
-            <Body size={13}>등록된 관련 일정이 없어요.</Body>
+            <Body size={13} className="pt-2">등록된 관련 일정이 없어요.</Body>
           )}
         </section>
 
@@ -105,7 +105,7 @@ export default async function StockDetail({ params, searchParams }: { params: Pr
           <input type="hidden" name="code" value={info.code} />
           <input type="hidden" name="op" value={watching ? "remove" : "add"} />
           <input type="hidden" name="back" value={`/stock/${info.code}`} />
-          <button type="submit" className="min-h-11 cursor-pointer rounded-full border border-ink bg-transparent px-4 font-[inherit] text-sm font-bold text-ink">
+          <button type="submit" className="btn btn-outline">
             {watching ? "관심 종목에서 빼기" : "관심 종목에 넣기"}
           </button>
         </form>

@@ -119,7 +119,7 @@ export default async function SectorDetail({ params, searchParams }: { params: P
               </Link>
             ))
           ) : (
-            <Body size={13}>대표 종목이 아직 정해지지 않았어요.</Body>
+            <Body size={13} className="pt-2">대표 종목이 아직 정해지지 않았어요.</Body>
           )}
         </section>
 
@@ -136,7 +136,7 @@ export default async function SectorDetail({ params, searchParams }: { params: P
               </Link>
             ))
           ) : (
-            <Body size={13}>등록된 관련 일정이 없어요.</Body>
+            <Body size={13} className="pt-2">등록된 관련 일정이 없어요.</Body>
           )}
         </section>
 

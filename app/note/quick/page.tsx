@@ -63,7 +63,7 @@ export default async function QuickBrief({ searchParams }: { searchParams: Promi
               <span className="text-xs font-bold text-up-ink">시장보다 강해요</span>
               {q.strong.length ? (
                 q.strong.map((s) => (
-                  <Link key={s.id} href={`/sector/${s.id}`} className="flex justify-between gap-[6px] no-underline">
+                  <Link key={s.id} href={`/sector/${s.id}`} className="flex min-h-9 items-center justify-between gap-[6px] no-underline">
                     <span className="text-base font-bold">{s.name.split("(")[0]}</span>
                     <span className="text-sm text-up-ink">{signedPp(s.relPct)}</span>
                   </Link>
@@ -76,7 +76,7 @@ export default async function QuickBrief({ searchParams }: { searchParams: Promi
               <span className="text-xs font-bold text-down-ink">시장보다 약해요</span>
               {q.weak.length ? (
                 q.weak.map((s) => (
-                  <Link key={s.id} href={`/sector/${s.id}`} className="flex justify-between gap-[6px] no-underline">
+                  <Link key={s.id} href={`/sector/${s.id}`} className="flex min-h-9 items-center justify-between gap-[6px] no-underline">
                     <span className="text-base font-bold">{s.name.split("(")[0]}</span>
                     <span className="text-sm text-down-ink">{signedPp(s.relPct)}</span>
                   </Link>
@@ -108,7 +108,7 @@ export default async function QuickBrief({ searchParams }: { searchParams: Promi
               <span className="tabular text-md font-bold">{signedPct(q.mover.changePct)}</span>
             </Link>
           ) : (
-            <Body size={13}>관심 종목을 추가하면 여기에 보여 드려요.</Body>
+            <Body size={13} className="pt-2">관심 종목을 추가하면 여기에 보여 드려요.</Body>
           )}
         </section>
 

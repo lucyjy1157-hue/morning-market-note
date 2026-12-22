@@ -43,7 +43,7 @@ export default async function LockPage({ searchParams }: { searchParams: Promise
               autoComplete="current-password"
               required
               aria-describedby={error ? "lock-error" : undefined}
-              className="box-border min-h-12 w-full rounded-xl border border-line bg-card px-[14px] py-2 font-[inherit] text-[16px] text-ink"
+              className="field"
             />
           </label>
           {error ? (
@@ -51,7 +51,7 @@ export default async function LockPage({ searchParams }: { searchParams: Promise
               {error}
             </p>
           ) : null}
-          <button type="submit" className="min-h-12 cursor-pointer rounded-full border-0 bg-ink font-[inherit] text-base font-bold text-card">
+          <button type="submit" className="btn btn-solid w-full">
             열기
           </button>
         </form>

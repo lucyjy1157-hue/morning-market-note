@@ -10,15 +10,12 @@ const LINKS = [
 /** 다른 시간 브리핑으로 가는 작은 링크 줄 (디자인에 없는 보조 요소) */
 export function BriefLinks({ current }: { current: string }) {
   return (
-    <nav aria-label="다른 브리핑" className="flex flex-wrap gap-2">
+    <nav aria-label="다른 브리핑" className="grid grid-cols-3 gap-2">
       {LINKS.filter((l) => l.key !== current).map((l) => (
-        <Link key={l.key} href={l.href} className="flex min-h-9 items-center rounded-full bg-track px-3 text-xs font-bold text-ink-2 no-underline">
+        <Link key={l.key} href={l.href} className="flex min-h-11 items-center justify-center rounded-full bg-track px-2 text-xs font-bold text-ink-2 no-underline">
           {l.label}
         </Link>
       ))}
-      <Link href="/settings" className="flex min-h-9 items-center rounded-full bg-track px-3 text-xs font-bold text-ink-2 no-underline">
-        설정
-      </Link>
     </nav>
   );
 }

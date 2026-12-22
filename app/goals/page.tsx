@@ -21,12 +21,11 @@ async function record(formData: FormData) {
   if (!raw || !Number.isFinite(amount) || amount === 0) redirect("/goals?error=1#record");
   const store = getStore();
   if (kind === "deposit") await store.addDeposit(month, Math.abs(amount));
-  else await store.addProfit(month, amount);
+  else await store.addProfit(month, kind === "loss" ? -Math.abs(amount) : amount);
   revalidatePath("/goals");
   redirect("/goals?saved=1#record");
 }
 
-const field = "box-border w-full min-h-11 rounded-xl border border-line bg-card px-[14px] py-2 font-[inherit] text-base text-ink";
 
 /** 새 화면: 목표 — 원금, 누적·월평균 수익, 단계별 목표, 다음 단계까지 걸리는 시간 */
 export default async function Goals({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
@@ -94,26 +93,29 @@ export default async function Goals({ searchParams }: { searchParams: Promise<{ 
           {sp.saved ? <Body size={13} className="text-up-ink">저장했어요.</Body> : null}
           {sp.error ? <Body size={13} className="text-down-ink">금액을 숫자로 적어 주세요.</Body> : null}
           <form action={record} className="flex flex-col gap-3 rounded-[18px] bg-card p-[18px]">
-            <fieldset className="m-0 grid grid-cols-2 gap-1 rounded-full border-0 bg-track p-1">
+            <fieldset className="m-0 grid grid-cols-3 gap-1 rounded-full border-0 bg-track p-1">
               <legend className="sr-only">무엇을 기록할까요</legend>
-              <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full text-sm has-checked:bg-card has-checked:font-bold">
+              <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-sm has-checked:bg-card has-checked:font-bold">
                 <input type="radio" name="kind" value="profit" defaultChecked className="sr-only" /> 수익
               </label>
-              <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full text-sm has-checked:bg-card has-checked:font-bold">
-                <input type="radio" name="kind" value="deposit" className="sr-only" /> 추가 입금
+              <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-full text-sm has-checked:bg-card has-checked:font-bold has-focus-visible:outline-2">
+                <input type="radio" name="kind" value="loss" className="sr-only" /> 손실
+              </label>
+              <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-sm has-checked:bg-card has-checked:font-bold">
+                <input type="radio" name="kind" value="deposit" className="sr-only" /> 입금
               </label>
             </fieldset>
-            <div className="grid grid-cols-[minmax(0,1fr)_130px] gap-2">
-              <label className="flex flex-col gap-1 text-sm text-ink-2">
-                금액(원) · 손실은 앞에 −
-                <input name="amount" inputMode="numeric" required placeholder="예: 12000" className={field} />
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
+                금액(원)
+                <input name="amount" inputMode="numeric" required placeholder="예: 12000" className="field" />
               </label>
-              <label className="flex flex-col gap-1 text-sm text-ink-2">
+              <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
                 월
-                <input name="month" type="month" defaultValue={today.slice(0, 7)} className={field} />
+                <input name="month" type="month" defaultValue={today.slice(0, 7)} className="field" />
               </label>
             </div>
-            <button type="submit" className="min-h-12 cursor-pointer rounded-full border-0 bg-ink font-[inherit] text-md font-bold text-paper">
+            <button type="submit" className="btn btn-solid w-full">
               저장하기
             </button>
           </form>

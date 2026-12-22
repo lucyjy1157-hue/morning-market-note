@@ -33,7 +33,6 @@ async function addEvent(formData: FormData) {
   redirect(`/calendar/${id}`);
 }
 
-const field = "box-border w-full min-h-11 rounded-xl border border-line bg-card px-[14px] py-2 font-[inherit] text-base text-ink";
 
 /** 새 화면: 일정 추가 (기획서 '새로운 일정과 이벤트를 계속 추가할 수 있다') */
 export default async function NewEvent({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -46,31 +45,31 @@ export default async function NewEvent({ searchParams }: { searchParams: Promise
         {error ? <Body size={13} className="text-down-ink">이름과 날짜를 확인해 주세요.</Body> : null}
         <form action={addEvent} className="flex flex-col gap-4">
           <H2>무슨 일정인가요</H2>
-          <label className="flex flex-col gap-1 text-sm text-ink-2">
+          <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
             이름
-            <input name="title" required placeholder="예: 삼성전자 4분기 실적 발표" className={field} />
+            <input name="title" required placeholder="예: 삼성전자 4분기 실적 발표" className="field" />
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-sm text-ink-2">
+            <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
               날짜
-              <input name="date" type="date" required className={field} />
+              <input name="date" type="date" required defaultValue={todayKst()} className="field" />
             </label>
-            <label className="flex flex-col gap-1 text-sm text-ink-2">
-              한국 시각
-              <input name="time" type="time" className={field} />
+            <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
+              한국 시각 (선택)
+              <input name="time" type="time" className="field" />
             </label>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-sm text-ink-2">
+            <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
               종류
-              <select name="kind" className={field}>
+              <select name="kind" className="field">
                 <option value="indicator">경제 지표</option>
                 <option value="industry">산업 이벤트</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-sm text-ink-2">
+            <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
               나라
-              <select name="country" className={field}>
+              <select name="country" className="field">
                 <option>한국</option>
                 <option>미국</option>
                 <option>중국</option>
@@ -81,24 +80,24 @@ export default async function NewEvent({ searchParams }: { searchParams: Promise
             <legend className="mb-1 text-sm text-ink-2">영향 섹터</legend>
             <div className="grid grid-cols-2 gap-2">
               {SECTORS.filter((s) => s.tracked).map((s) => (
-                <label key={s.id} className="flex min-h-11 items-center gap-2 rounded-xl bg-card px-3 text-sm">
-                  <input type="checkbox" name="sectors" value={s.id} className="size-[18px] accent-accent" /> {s.name}
+                <label key={s.id} className="flex min-h-12 items-center gap-[10px] rounded-xl bg-card px-3 text-sm has-checked:font-bold">
+                  <input type="checkbox" name="sectors" value={s.id} className="size-5 shrink-0 accent-accent" /> {s.name}
                 </label>
               ))}
             </div>
           </fieldset>
-          <label className="flex flex-col gap-1 text-sm text-ink-2">
+          <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
             왜 중요한지
-            <textarea name="why" rows={3} className={`${field} resize-y leading-[1.6]`} placeholder="예: 반도체 업황을 숫자로 처음 확인하는 날" />
+            <textarea name="why" rows={3} className="field resize-y" placeholder="예: 반도체 업황을 숫자로 처음 확인하는 날" />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-ink-2">
+          <label className="flex min-w-0 flex-col gap-[6px] text-sm text-ink-2">
             미리 볼 것 (선택)
-            <input name="prepare" className={field} />
+            <input name="prepare" className="field" />
           </label>
           <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input type="checkbox" name="confirmed" className="size-[18px] accent-accent" /> 공식 사이트에서 날짜를 확인했어요
+            <input type="checkbox" name="confirmed" className="size-5 shrink-0 accent-accent" /> 공식 사이트에서 날짜를 확인했어요
           </label>
-          <button type="submit" className="min-h-12 cursor-pointer rounded-full border-0 bg-ink font-[inherit] text-md font-bold text-paper">
+          <button type="submit" className="btn btn-solid w-full">
             저장하기
           </button>
         </form>

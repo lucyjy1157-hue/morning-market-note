@@ -30,13 +30,13 @@
   --font-sans: var(--font-noto-sans), "Noto Sans KR", system-ui, sans-serif;
   --font-serif: var(--font-noto-serif), "Noto Serif KR", serif;
 
-  --text-2xs: 11px;
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 14px;
-  --text-md: 15px;
-  --text-lg: 16px;
-  --text-h2: 18px;
+  --text-2xs: 12px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 17px;
+  --text-h2: 19px;
   --text-xl: 20px;
   --text-num: 22px;
   --text-lead: 23px;
@@ -48,18 +48,72 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; background: var(--color-paper); }
+  @media (min-width: 48rem) { html, body { background: var(--color-desk); } }
   body {
     margin: 0;
-    background: var(--color-desk);
     color: var(--color-ink);
     font-family: var(--font-sans);
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
+  a, button, label, select { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   a { color: var(--color-ink); }
   a:hover { color: var(--color-accent); }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+}
+
+@layer components {
+  /* 입력칸: 16px 미만이면 아이폰이 화면을 확대하고, date/time 은 기본 모양을 끄지 않으면 칸 밖으로 넘친다 */
+  .field {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-card);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .field::-webkit-date-and-time-value { margin: 0; text-align: left; }
+  .field::placeholder { color: var(--color-muted); opacity: 0.75; }
+  select.field {
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236A6358' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .field-time { width: 104px; flex: none; text-align: center; }
+  .field-time::-webkit-date-and-time-value { text-align: center; }
+  .field-time::-webkit-calendar-picker-indicator { display: none; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:active { opacity: 0.7; }
+  .btn-solid { background: var(--color-ink); color: var(--color-paper); }
+  .btn-outline { background: transparent; border-color: var(--color-ink); color: var(--color-ink); }
+  .btn-soft { background: var(--color-track); color: var(--color-ink); }
 }
 
 @layer utilities {

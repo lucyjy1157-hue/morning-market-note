@@ -63,9 +63,9 @@ export default async function Closing() {
 
         <section className="flex flex-col gap-3">
           <H2 right={<span className="text-muted">코스피 대비</span>}>내 섹터 성적표</H2>
-          <div className="flex flex-col gap-[10px]">
+          <div className="flex flex-col">
             {c.sectors.map((s) => (
-              <Link key={s.id} href={`/sector/${s.id}`} className="grid grid-cols-[112px_minmax(0,1fr)_64px] items-center gap-[10px] no-underline">
+              <Link key={s.id} href={`/sector/${s.id}`} className="grid min-h-11 grid-cols-[112px_minmax(0,1fr)_64px] items-center gap-[10px] no-underline">
                 <span className="text-base font-medium">{s.name}</span>
                 <RelBar rel={s.relPct} max={c.maxAbsRel} />
                 <span className="tabular text-right text-sm font-bold">{signedPp(s.relPct)}</span>

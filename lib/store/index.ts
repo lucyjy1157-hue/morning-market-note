@@ -255,6 +255,9 @@ function supabaseStore(client: SupabaseClient): Store {
     },
     async saveSettings(patch) {
       await ensureProfile();
+      const { data: existing } = await sb.from("settings").select("user_id").eq("user_id", uid).maybeSingle();
+      // 첫 저장이면 기본 관심 종목도 함께 넣는다. 안 그러면 설정 줄이 생기는 순간 관심 종목이 빈 목록이 된다.
+      if (!existing && !patch.watchlist) patch = { ...patch, watchlist: DEFAULT_WATCHLIST };
       const merged = { ...(await this.getSettings()), ...patch };
       await sb.from("settings").upsert({
         user_id: uid,

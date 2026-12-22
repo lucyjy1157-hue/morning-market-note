@@ -91,7 +91,7 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
               </Card>
             ))
           ) : (
-            <Body size={13}>아직 기록이 없어요. 이 일정이 지나면 17:00 회고 때 시장 반응이 자동으로 저장돼요.</Body>
+            <Body size={13} className="pt-2">아직 기록이 없어요. 이 일정이 지나면 17:00 회고 때 시장 반응이 자동으로 저장돼요.</Body>
           )}
         </section>
 

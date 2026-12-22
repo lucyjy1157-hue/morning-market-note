@@ -219,7 +219,7 @@ export function GoalCard({
       <div className="h-1 rounded-sm bg-ink-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(position * 100)}>
         <div className="h-full rounded-sm bg-marker" style={{ width: `${Math.max(2, position * 100)}%` }} />
       </div>
-      <div className="flex justify-between text-2xs text-night-muted">
+      <div className="grid text-right text-2xs text-night-muted" style={{ gridTemplateColumns: `repeat(${milestones.length}, 1fr)` }}>
         {milestones.map((m, i) => (
           <span key={m} className={i === activeIndex ? "font-bold text-paper" : ""}>
             {m}
@@ -251,7 +251,7 @@ export function Segmented({ items, label, cols, height = 36 }: { items: { href: 
           scroll={false}
           aria-pressed={it.on}
           aria-current={it.on ? "true" : undefined}
-          className={`flex items-center justify-center rounded-full text-sm text-ink no-underline ${height === 40 ? "min-h-10" : "min-h-9"} ${it.on ? "bg-card font-bold" : "font-medium"}`}
+          className={`flex items-center justify-center rounded-full text-sm text-ink no-underline ${height === 40 ? "min-h-11" : "min-h-10"} ${it.on ? "bg-card font-bold" : "font-medium"}`}
         >
           {it.label}
         </Link>
@@ -299,7 +299,7 @@ export function Sparkline({ data }: { data?: number[] }) {
 /** 뒤로 가기 머리줄 (디자인에 없는 상세 화면용) */
 export function BackLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link href={href} className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold text-ink-2 no-underline">
+    <Link href={href} className="-my-3 inline-flex min-h-11 items-center gap-1 self-start pr-3 text-sm font-bold text-ink-2 no-underline">
       <span aria-hidden="true">←</span> {label}
     </Link>
   );

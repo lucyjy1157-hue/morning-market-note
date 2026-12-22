@@ -101,7 +101,7 @@ export default async function MorningNote() {
           </MemoNote>
         )}
 
-        <section className="flex flex-col gap-[10px]">
+        <section className="flex flex-col gap-1">
           <H2>개장 전 체크</H2>
           {m.checklist.map((c, i) => (
             <CheckItem key={i} id={`check-${m.today}-${i}`}>

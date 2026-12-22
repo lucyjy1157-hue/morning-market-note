@@ -6,7 +6,7 @@ export function CheckItem({ id, children }: { id: string; children: React.ReactN
   const [checked, setChecked] = useState(false);
   useEffect(() => setChecked(localStorage.getItem(id) === "1"), [id]);
   return (
-    <label className="flex min-h-8 cursor-pointer items-start gap-3 text-base leading-[1.6]">
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-[6px] text-base leading-[1.6]">
       <input
         type="checkbox"
         checked={checked}
@@ -14,7 +14,7 @@ export function CheckItem({ id, children }: { id: string; children: React.ReactN
           setChecked(e.target.checked);
           localStorage.setItem(id, e.target.checked ? "1" : "0");
         }}
-        className="mt-[3px] size-[18px] shrink-0 accent-accent"
+        className="mt-[2px] size-5 shrink-0 accent-accent"
       />
       <span>{children}</span>
     </label>

@@ -16,6 +16,11 @@ export const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 export function manwon(n: number, signed = false): string {
   const sign = signed ? (n > 0 ? "+" : n < 0 ? "−" : "") : n < 0 ? "−" : "";
   const a = Math.abs(n);
+  if (a >= 100_000_000) {
+    const man = Math.round(a / 10_000);
+    const rest = man % 10_000;
+    return `${sign}${Math.floor(man / 10_000).toLocaleString("ko-KR")}억${rest ? ` ${rest.toLocaleString("ko-KR")}만` : ""} 원`;
+  }
   if (a >= 10_000) {
     const man = a / 10_000;
     const s = Number.isInteger(man) ? man.toLocaleString("ko-KR") : man.toLocaleString("ko-KR", { maximumFractionDigits: 1 });
